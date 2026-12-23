@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texto a Imagen</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--fondo:#f6f6f3;--panel:#fff;--texto:#1d2327;--suave:#5f6a71;--borde:#d9dcd8;--accion:#1f5f8b;--sobre:#fff;
+--alegria:#d99a00;--tristeza:#3d74b8;--enojo:#c8402f;--angustia:#7a5bb5;--sorpresa:#c2578f;--asco:#5f8a34;--neutral:#7d868c}
+@media(prefers-color-scheme:dark){:root{--fondo:#14181b;--panel:#1d2327;--texto:#e8ebec;--suave:#a3adb3;--borde:#343c42;--accion:#7db8e0;--sobre:#10202c;
+--alegria:#eab530;--tristeza:#78a9e6;--enojo:#ee7a69;--angustia:#ab90e0;--sorpresa:#e58bb9;--asco:#93bd65;--neutral:#a0a9ae}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:clamp(290px,30vw,400px) 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--borde);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.controles{flex:1;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.accion{padding:14px 20px;border-top:1px solid var(--borde);display:flex;flex-direction:column;gap:8px}
+main{padding:24px;min-width:0}
+h1{font-size:20px;margin:0}
+textarea{width:100%;flex:1;min-height:130px;resize:vertical;padding:12px;font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--borde);border-radius:8px}
+button,select,.archivo{font:inherit;color:inherit;background:transparent;border:1px solid var(--borde);border-radius:8px;padding:8px 12px;cursor:pointer}
+option{background:var(--panel);color:var(--texto)}
+button.principal{background:var(--accion);border-color:var(--accion);color:var(--sobre);font-weight:600;padding:11px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.archivo:focus-within{outline:2px solid var(--accion);outline-offset:2px}
+.archivo{position:relative}.archivo input{position:absolute;opacity:0;width:1px;height:1px}
+.casilla{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.casilla input{margin-top:6px;accent-color:var(--accion)}
+.casilla small{display:block;font-size:13px;color:var(--suave);line-height:1.4}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+fieldset{border:0;padding:0;margin:0}legend,.etiqueta{font-size:14px;color:var(--suave);padding:0;margin-bottom:4px}
+.modos label{margin-right:16px;display:inline-block}
+input[type=range]{width:100%;accent-color:var(--accion)}
+.extremos{display:flex;justify-content:space-between;font-size:13px;color:var(--suave)}
+#estado{font-size:14px;color:var(--suave);margin:0;max-height:6em;overflow:auto;overflow-wrap:anywhere}
+#estadofotos{margin:4px 0 0}
+.grupo{margin-bottom:36px}
+.grupo blockquote{margin:0 0 8px;overflow-wrap:anywhere;font-size:18px;white-space:pre-wrap;max-width:70ch;max-height:6.2em;overflow:auto}
+.emociones{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:14px}
+.punto{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;align-items:start}
+figure{margin:0;background:var(--panel);border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%;height:210px;object-fit:contain;background:var(--fondo)}
+.falta{margin:0;padding:20px;height:210px;font-size:14px;color:var(--suave)}
+figcaption{padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+figcaption select{padding:4px 6px;max-width:130px}
+figcaption a{color:var(--accion)}
+dialog{width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:24px;border:1px solid var(--borde);border-radius:8px;background:var(--panel);color:var(--texto)}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:20px;margin:0 0 8px}dialog p{margin:0 0 12px}dialog a{color:var(--accion)}
+dialog ol{list-style:none;margin:0 0 16px;padding:0}
+dialog li{padding:12px 0 12px 34px;border-top:1px solid var(--borde);position:relative}
+dialog li::before{content:"○";position:absolute;left:4px;font-size:18px;line-height:24px;color:var(--suave)}
+dialog li.hecho::before{content:"✓";color:var(--asco);font-weight:700}
+dialog li b{display:block}dialog li small{display:block;font-size:14px;color:var(--suave)}
+dialog code{font:14px Consolas,monospace;padding:1px 5px;border-radius:4px;background:var(--fondo);overflow-wrap:anywhere}
+.enlace{border:0;padding:0;color:var(--accion);text-decoration:underline;font-size:13px;margin-left:25px;align-self:flex-start}
+.vacio{color:var(--suave);max-width:50ch;margin-top:20vh;margin-inline:auto;text-align:center}
+@media(max-width:640px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--borde)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="controles">
+  <h1>Texto a Imagen</h1>
+  <textarea id="texto" aria-label="Tu texto" placeholder="Escribe aquí, o abre o arrastra un .txt"></textarea>
+  <div class="fila"><label class="archivo">Abrir .txt<input type="file" id="archivo" accept=".txt,text/plain"></label><span id="nombre" class="etiqueta"></span></div>
+  <fieldset class="modos"><legend>Elegir imágenes para</legend>
+    <label><input type="radio" name="modo" value="todo" checked> Todo el texto</label>
+    <label><input type="radio" name="modo" value="partes"> Cada frase</label>
+    <label><input type="radio" name="modo" value="estrofas"> Cada estrofa o párrafo</label></fieldset>
+  <div class="fila"><label class="etiqueta" for="emocion">Emoción del texto</label><select id="emocion"><option value="">Detectar sola</option></select></div>
+  <div><label class="etiqueta" for="peso">Qué importa más</label>
+    <input type="range" id="peso" min="0" max="100" value="70"><div class="extremos"><span>Tema</span><span>Emoción</span></div></div>
+  <label class="casilla"><input type="checkbox" id="profundo"><span>Análisis profundo<small>Entiende mejor lo que no se dice abiertamente. Usa Qwen, que se instala aparte. Tarda entre 6 y 11 segundos por texto o frase.</small></span></label>
+  <button class="enlace" id="verguia">Cómo instalar Qwen</button>
+  <div class="fila"><button id="carpeta">Abrir carpeta de imágenes</button><button id="actualizar" disabled>Actualizar base</button></div>
+  <div id="fotos" hidden><button id="leer">Leer imágenes con Qwen</button><p id="estadofotos" class="etiqueta" role="status"></p></div>
+ </div>
+ <div class="accion">
+  <button class="principal" id="buscar" disabled>Buscar imágenes</button>
+  <button id="saltar" hidden>Terminar sin esperar</button>
+  <p id="estado" role="status">Cargando…</p>
+ </div>
+</aside>
+<main id="resultados"><p class="vacio">Escribe un texto y pulsa «Buscar imágenes». Verás las que mejor encajan con su emoción y su tema.</p></main>
+</div>
+<dialog id="guia" aria-labelledby="tituloguia">
+  <h2 id="tituloguia">Cómo instalar Qwen</h2>
+  <p>Qwen es una IA gratuita que se ejecuta en tu PC, dentro de LM Studio. El programa funciona sin ella, pero con ella entiende mejor las emociones que no se dicen abiertamente. Se instala una sola vez y necesita unos 3,4 GB de disco y otros tantos de memoria libre.</p>
+  <ol>
+    <li data-paso="lmstudio"><b>1. Instala LM Studio</b>Descárgalo de <a href="https://lmstudio.ai/download" target="_blank" rel="noopener noreferrer">lmstudio.ai/download</a>, instálalo y ábrelo una vez.</li>
+    <li data-paso="modelo"><b>2. Descarga el modelo Qwen3.5-4B</b>En LM Studio, abre el buscador de modelos, escribe <code>qwen3.5-4b</code>, elige el de <a href="https://lmstudio.ai/models/qwen/qwen3.5-4b" target="_blank" rel="noopener noreferrer">qwen/qwen3.5-4b</a> y pulsa descargar.
+      <small>Si prefieres la consola: <code>lms get qwen/qwen3.5-4b</code></small></li>
+    <li data-paso="vision"><b>3. Comprueba que puede ver imágenes</b>Ese modelo ya lo incluye; no hay que hacer nada más.
+      <small>Si usas otra copia de Qwen y este paso no se marca, le falta un archivo que empieza por <code>mmproj</code>. Sin él funciona el análisis de textos, pero no la lectura de imágenes.</small></li>
+  </ol>
+  <p id="avisoguia" role="status"></p>
+  <div class="fila"><button class="principal" id="comprobar">Comprobar conexión</button><button id="cerrarguia">Cerrar</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const NOMBRES={alegria:"Alegría",tristeza:"Tristeza",enojo:"Enojo",angustia:"Angustia",sorpresa:"Sorpresa",asco:"Asco",neutral:"Neutral"};
+const MAX_LETRAS=200000;
+const DESCONECTADO="Sin conexión con el programa. Ábrelo de nuevo con Iniciar.bat.";
+const crear=(tipo,props={},...hijos)=>{const e=Object.assign(document.createElement(tipo),props);e.append(...hijos);return e};
+const avisar=t=>$("estado").textContent=t;
+const lista=x=>x.slice(0,5).join(", ")+(x.length>5?` y ${x.length-5} más`:"");
+async function api(ruta,datos){
+  let r;
+  try{r=await fetch(ruta,datos?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)}:{})}
+  catch{throw new Error(DESCONECTADO)}
+  const j=await r.json();if(!r.ok)throw new Error(j.error||"Algo falló");return j}
+
+// ---------- estado del programa ----------
+let estado={fase:"cargando"},buscando=false,ultimo="",parando=false,reloj;
+function resumen(e){
+  if(e.fase==="cargando")return "Cargando los modelos…";
+  if(e.fase==="descargando")return "Descargando los modelos (unos 2 GB, solo la primera vez). El avance sale en la ventana negra…";
+  if(e.fase==="analizando")return e.total?`Analizando imágenes: ${e.hechas} de ${e.total}`:"Revisando la carpeta…";
+  if(e.fase==="error")return "No se pudo preparar la base: "+lista(e.errores)+". Pulsa «Actualizar base» para reintentar.";
+  if(e.fase!=="listo")return DESCONECTADO;
+  const n=e.total-e.errores.length;
+  return (n?`${n} ${n===1?"imagen lista":"imágenes listas"}.`:"La base está vacía. Añade imágenes a la carpeta y pulsa «Actualizar base».")
+    +(e.errores.length?` No se pudieron leer: ${lista(e.errores)}.`:"")+(e.ignoradas.length?` Formato no admitido: ${lista(e.ignoradas)}.`:"")}
+function pintarFotos(f){
+  parando&&=f.leyendo;
+  $("fotos").hidden=!f.pendientes&&!f.leyendo;
+  $("leer").textContent=f.leyendo?"Detener la lectura":`Leer ${f.pendientes} ${f.pendientes===1?"imagen":"imágenes"} con Qwen`;
+  $("leer").disabled=parando||!f.leyendo&&estado.fase!=="listo";
+  $("estadofotos").textContent=parando?"Termino la imagen actual y paro…":f.leyendo?`Leyendo imágenes: ${f.hechas} de ${f.total}. Puedes seguir buscando.`
+    :f.aviso||`Así encuentra emociones que no se dicen abiertamente. Tarda ${f.pendientes<4?"alrededor de un minuto":"unos "+Math.ceil(f.pendientes*25/60)+" minutos"}; una sola vez por imagen.`}
+function pintar(){
+  const listo=estado.fase==="listo",leyendo=!!estado.fotos?.leyendo,p=estado.profundo;
+  $("buscar").disabled=buscando||!listo;
+  $("actualizar").disabled=buscando||leyendo||!(listo||estado.fase==="error");
+  if(estado.fotos)pintarFotos(estado.fotos);
+  $("saltar").hidden=!(buscando&&p);
+  if(buscando&&p)avisar(p.fase==="preparando"?"Preparando Qwen. La primera vez tarda un poco más…":p.total>1?`Analizando a fondo: ${p.hechas} de ${p.total} partes`:"Analizando a fondo…");
+  const ahora=resumen(estado);  // solo se escribe si cambia: no borra un aviso reciente
+  if(!buscando&&ahora!==ultimo)avisar(ultimo=ahora)}
+async function vigilar(){
+  clearTimeout(reloj);
+  try{estado=await api("/api/estado")}catch{estado={fase:"desconectado"}}
+  pintar();clearTimeout(reloj);
+  reloj=setTimeout(vigilar,buscando||estado.fase!=="listo"||estado.fotos?.leyendo?1000:3000)}
+
+// ---------- resultados ----------
+function punto(emocion){const p=crear("span",{className:"punto"});p.style.setProperty("--c",`var(--${emocion})`);return p}
+function tarjeta(im){
+  const url="/img?id="+encodeURIComponent(im.id),color=punto(im.emocion);
+  const sel=crear("select",{title:"Corregir la emoción de esta imagen",ariaLabel:"Emoción de "+im.id});
+  for(const [k,n] of Object.entries(NOMBRES))sel.append(crear("option",{value:k,textContent:n,selected:k===im.emocion}));
+  const enlace=crear("a",{href:url,target:"_blank"});
+  // «loading» va antes que «src», o el navegador las descarga todas de golpe
+  enlace.append(crear("img",{loading:"lazy",alt:im.texto||im.id,title:im.texto||im.id,src:url,
+    onerror(){enlace.replaceWith(crear("p",{className:"falta",textContent:"No se puede mostrar. Si la borraste o la moviste, pulsa «Actualizar base»."}))}}));
+  const figura=crear("figure",{},enlace,
+    crear("figcaption",{},crear("span",{},color,sel),crear("span",{textContent:Math.round(im.puntos*100)+"%",title:"Coincidencia con tu texto"}),crear("a",{href:url+"&completa=1",download:im.nombre,textContent:"Guardar"})));
+  const poner=e=>{im.emocion=sel.value=e;color.style.setProperty("--c",`var(--${e})`)};
+  figura.dataset.id=im.id;figura.poner=poner;
+  sel.onchange=async()=>{
+    const nueva=sel.value;
+    try{await api("/api/corregir",{id:im.id,emocion:nueva});
+      for(const f of document.querySelectorAll("figure"))if(f.dataset.id===im.id)f.poner(nueva);
+      avisar("Corrección guardada. Vuelve a buscar para aplicarla.")}
+    catch(e){poner(im.emocion);avisar(e.message)}};
+  return figura}
+function grupo(g){
+  return crear("section",{className:"grupo"},crear("blockquote",{textContent:g.fragmento}),
+    crear("div",{className:"emociones"},...Object.entries(g.emocion).filter(([,v])=>v>=.08).sort((a,b)=>b[1]-a[1])
+      .map(([k,v])=>crear("span",{},punto(k),`${NOMBRES[k]} ${Math.round(v*100)}%`))),
+    crear("div",{className:"rejilla"},...g.imagenes.map(tarjeta)))}
+async function buscar(){
+  if($("buscar").disabled)return;
+  const texto=$("texto").value.trim();
+  if(!texto)return avisar("Escribe algún texto primero.");
+  if(texto.length>MAX_LETRAS)return avisar("El texto es demasiado largo (más de 200 000 letras). Divídelo en partes.");
+  const modo=document.querySelector("[name=modo]:checked").value;
+  buscando=true;estado.profundo=null;$("saltar").disabled=false;pintar();avisar("Buscando…");vigilar();
+  let final;
+  try{
+    const {grupos,aviso}=await api("/api/buscar",{texto,modo,cantidad:modo==="todo"?8:4,peso_emocion:$("peso").value/100,emocion:$("emocion").value||null,profundo:$("profundo").checked});
+    $("resultados").replaceChildren(...(grupos.length?grupos.map(grupo):[crear("p",{className:"vacio",textContent:"La base está vacía. Añade imágenes a la carpeta y pulsa «Actualizar base»."})]));
+    if($("resultados").offsetTop>0)$("resultados").scrollIntoView();else scrollTo(0,0);  // en una ventana estrecha quedan debajo
+    final=aviso||"Listo.";
+  }catch(e){final=e.message}
+  buscando=false;pintar();avisar(final)}
+
+// ---------- guía de Qwen ----------
+let alTerminar=null;  // lo que se quería hacer cuando faltaba Qwen
+async function revisarQwen(){
+  $("comprobar").disabled=true;$("avisoguia").textContent="Comprobando…";
+  let q;try{q=await api("/api/qwen",{})}catch(e){q={aviso:e.message}}
+  $("comprobar").disabled=false;
+  for(const li of document.querySelectorAll("[data-paso]"))li.classList.toggle("hecho",!!q[li.dataset.paso]);
+  $("avisoguia").textContent=q.aviso||(!q.lmstudio?"Empieza por el paso 1: no encuentro LM Studio en este PC.":!q.modelo?"LM Studio está instalado. Falta el paso 2: descargar el modelo."
+    :!q.vision?"Qwen ya puede analizar textos. Para leer imágenes falta el paso 3.":"Todo listo. El programa abrirá Qwen solo cuando lo necesite.");
+  return q}
+async function conQwen(parte,accion){  // hace la acción o, si falta algo, lleva a la guía
+  avisar("Comprobando Qwen…");
+  const q=await revisarQwen();ultimo="";pintar();
+  if(q[parte])return accion();
+  alTerminar=[parte,accion];$("guia").showModal()}
+function abrirGuia(){alTerminar=null;$("guia").showModal();revisarQwen()}
+$("verguia").onclick=abrirGuia;
+$("cerrarguia").onclick=()=>$("guia").close();
+$("comprobar").onclick=async()=>{const q=await revisarQwen();if(alTerminar&&q[alTerminar[0]]){alTerminar[1]();alTerminar=null}};
+$("profundo").onchange=async()=>{if(!$("profundo").checked)return;$("profundo").checked=false;await conQwen("modelo",()=>$("profundo").checked=true)};
+
+// ---------- controles ----------
+async function abrir(f){
+  if(!f)return;
+  if(!/\.txt$/i.test(f.name)&&!f.type.startsWith("text/"))return avisar("Aquí solo se abren archivos .txt. Las imágenes van en la carpeta de imágenes.");
+  if(f.size>MAX_LETRAS*4)return avisar("El archivo es demasiado grande. Divídelo en partes.");
+  const b=await f.arrayBuffer(),[x,y]=new Uint8Array(b);
+  const marca=x===255&&y===254?"utf-16le":x===254&&y===255?"utf-16be":"utf-8";  // el Bloc de notas también guarda en UTF-16
+  let t;try{t=new TextDecoder(marca,{fatal:true}).decode(b)}catch{t=new TextDecoder("windows-1252").decode(b)}
+  $("texto").value=t;$("nombre").textContent=f.name}
+const pedir=(ruta,datos={})=>api(ruta,datos).then(vigilar).catch(e=>avisar(e.message));
+for(const [k,n] of Object.entries(NOMBRES))$("emocion").append(crear("option",{value:k,textContent:n}));
+$("buscar").onclick=buscar;
+$("texto").onkeydown=e=>{if(e.ctrlKey&&e.key==="Enter")buscar()};
+$("texto").oninput=()=>$("nombre").textContent="";
+$("saltar").onclick=()=>{$("saltar").disabled=true;pedir("/api/saltar")};
+$("archivo").onchange=async e=>{await abrir(e.target.files[0]);e.target.value=""};
+addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault()});
+addEventListener("drop",e=>{if(e.dataTransfer.files.length){e.preventDefault();abrir(e.dataTransfer.files[0])}});
+$("carpeta").onclick=()=>pedir("/api/carpeta");
+$("actualizar").onclick=()=>{ultimo="";pedir("/api/actualizar")};
+$("leer").onclick=()=>{parando=!!estado.fotos?.leyendo;if(parando)pedir("/api/fotos",{parar:true});else conQwen("vision",()=>pedir("/api/fotos"))};
+vigilar();
+</script>
+</body>
+</html>
